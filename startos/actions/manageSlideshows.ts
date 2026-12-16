@@ -112,6 +112,13 @@ const inputSpec = InputSpec.of({
             ),
             default: [],
           })),
+          sharedAlbums: Value.toggle({
+            name: i18n('Show shared albums'),
+            description: i18n(
+              'Shows every album other people share with this slideshow’s Immich accounts, and picks up a newly shared album within a minute. An account with albums shared with it then shows those albums and any others set on the Admin interface, not its whole library.',
+            ),
+            default: false,
+          }),
         }),
       },
     ),
@@ -148,6 +155,7 @@ export const manageSlideshows = sdk.Action.withInput(
         ...(s.adminPassword && { adminPassword: s.adminPassword }),
         timeZone: s.timeZone,
         accounts: s.accounts,
+        sharedAlbums: s.sharedAlbums,
       })),
     }
   },
@@ -202,6 +210,8 @@ export const manageSlideshows = sdk.Action.withInput(
                 !e.accounts.includes(a),
             ),
           ],
+          sharedAlbums: e.sharedAlbums,
+          syncedAlbums: old?.syncedAlbums ?? {},
         }
       })
       removed = s.slideshows.filter(

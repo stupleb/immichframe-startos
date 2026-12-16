@@ -11,6 +11,9 @@ const slideshow = z.looseObject({
   adminPassword: z.string().optional().catch(undefined),
   timeZone: z.string().catch('UTC'),
   accounts: z.array(z.string()).catch([]),
+  sharedAlbums: z.boolean().catch(false),
+  // The album IDs the package itself put on each account, by Immich user ID, so it removes only those.
+  syncedAlbums: z.record(z.string(), z.array(z.string())).catch({}),
 })
 
 export type Slideshow = z.infer<typeof slideshow>
@@ -23,6 +26,8 @@ const shape = z.looseObject({
       port: uiPort,
       timeZone: 'UTC',
       accounts: [],
+      sharedAlbums: false,
+      syncedAlbums: {},
     },
   ]),
   immichConnections: z

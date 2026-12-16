@@ -75,6 +75,10 @@ const dict = {
   'Access Secret': 107,
   'Enter it once on each of this slideshow’s frames: in the ImmichFrame app’s secret field, or on the page a browser shows. It is kept while the slideshow is public. Generate a new one after losing a frame; every frame of this slideshow then needs the new one.': 108,
   'At least 32 characters: unaccented letters, digits and symbols, without spaces': 109,
+  'Show shared albums': 114,
+  'Shows every album other people share with this slideshow’s Immich accounts, and picks up a newly shared album within a minute. An account with albums shared with it then shows those albums and any others set on the Admin interface, not its whole library.': 115,
+  'Shared Albums': 116,
+  'Shared albums shown: ${count}': 117,
 } as const
 
 /**

@@ -57,6 +57,7 @@ const immichKeyPermissions = [
 type FrameAccount = Record<string, unknown> & {
   immichServerUrl: string
   apiKey: string
+  albums?: string[] | null
 }
 type FrameSettings = {
   General: Record<string, unknown> & { authenticationSecret?: string | null }
@@ -166,6 +167,21 @@ export const newImmichKey = () => randomBytes(32).toString('base64url')
 
 const immichKeyHash = (apiKey: string) =>
   createHash('sha256').update(apiKey).digest('hex')
+
+// The albums other users shared with the key's account. null when Immich gives no usable answer.
+export async function immichSharedAlbums(
+  address: string,
+  apiKey: string,
+): Promise<string[] | null> {
+  const res = await fetch(`${immichUrl(address)}/api/albums?isOwned=false`, {
+    headers: { 'x-api-key': apiKey },
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => null)
+  if (!res?.ok) return null
+  const albums: unknown = await res.json().catch(() => null)
+  if (!Array.isArray(albums)) return null
+  return albums.map((a: { id: string }) => a.id.toLowerCase())
+}
 
 // Only Immich releases whose form has a label take one.
 export async function requestImmichAccess(

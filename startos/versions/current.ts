@@ -1,17 +1,17 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '1.0.40.0:0',
+  version: '1.0.40.0:1',
   releaseNotes: {
     en_US:
-      'ImmichFrame 1.0.40.0 adds birthday memories, shows the crops and rotations made in Immich, and displays correctly with memories turned on and on LG webOS TVs. An Immich server added on the admin page must run Immich 3.3.0 or newer.',
+      'Manage Slideshows has a new option, Show shared albums: a slideshow then shows every album other people share with its Immich accounts and picks up newly shared albums by itself, so a dedicated frame account needs no album IDs.',
     es_ES:
-      'ImmichFrame 1.0.40.0 añade los recuerdos de cumpleaños, muestra los recortes y giros hechos en Immich, y se ve correctamente con los recuerdos activados y en los televisores LG webOS. Un servidor Immich añadido en la página de administración debe usar Immich 3.3.0 o posterior.',
+      'Gestionar presentaciones tiene una nueva opción, Mostrar álbumes compartidos: la presentación muestra entonces todos los álbumes que otras personas comparten con sus cuentas de Immich y recoge por sí sola los recién compartidos, así que una cuenta dedicada al marco no necesita ningún ID de álbum.',
     de_DE:
-      'ImmichFrame 1.0.40.0 bringt Geburtstagserinnerungen, zeigt die in Immich vorgenommenen Zuschnitte und Drehungen und wird mit aktivierten Erinnerungen sowie auf LG-webOS-Fernsehern korrekt angezeigt. Ein auf der Admin-Seite hinzugefügter Immich-Server muss Immich 3.3.0 oder neuer verwenden.',
+      '„Diashows verwalten“ hat eine neue Option, „Geteilte Alben anzeigen“: Die Diashow zeigt dann jedes Album, das andere mit ihren Immich-Konten teilen, und übernimmt neu geteilte Alben von selbst, sodass ein eigenes Konto für den Bilderrahmen keine Album-IDs braucht.',
     pl_PL:
-      'ImmichFrame 1.0.40.0 dodaje wspomnienia urodzinowe, pokazuje przycięcia i obroty wykonane w Immich oraz wyświetla się poprawnie z włączonymi wspomnieniami i na telewizorach LG webOS. Serwer Immich dodany na stronie administracyjnej musi mieć Immich 3.3.0 lub nowszy.',
-    fr_FR: `ImmichFrame 1.0.40.0 ajoute les souvenirs d'anniversaire, affiche les recadrages et rotations faits dans Immich, et s'affiche correctement avec les souvenirs activés et sur les téléviseurs LG webOS. Un serveur Immich ajouté sur la page d'administration doit utiliser Immich 3.3.0 ou une version plus récente.`,
+      '„Zarządzaj pokazami slajdów” ma nową opcję „Pokazuj udostępnione albumy”: pokaz slajdów pokazuje wtedy każdy album, który inne osoby udostępniają jego kontom Immich, i sam uwzględnia nowo udostępnione albumy, więc konto przeznaczone dla ramki nie potrzebuje żadnych identyfikatorów albumów.',
+    fr_FR: `« Gérer les diaporamas » a une nouvelle option, « Afficher les albums partagés » : le diaporama affiche alors tous les albums que d'autres personnes partagent avec ses comptes Immich et prend en compte de lui-même les albums nouvellement partagés ; un compte dédié au cadre n'a donc besoin d'aucun identifiant d'album.`,
   },
   migrations: {
     up: async ({ effects }) => {},
