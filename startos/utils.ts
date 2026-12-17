@@ -57,6 +57,7 @@ const immichKeyPermissions = [
 type FrameAccount = Record<string, unknown> & {
   immichServerUrl: string
   apiKey: string
+  albums?: string[] | null
 }
 type FrameSettings = {
   General: Record<string, unknown> & { authenticationSecret?: string | null }
@@ -167,6 +168,27 @@ export const newImmichKey = () => randomBytes(32).toString('base64url')
 const immichKeyHash = (apiKey: string) =>
   createHash('sha256').update(apiKey).digest('hex')
 
+// An account of an Immich server elsewhere carries that server's URL; one Connect Immich added has none.
+export const connectionName = (c: {
+  email: string
+  serverUrl: string | null
+}) => (c.serverUrl ? `${c.email} (${new URL(c.serverUrl).host})` : c.email)
+
+// The albums other users shared with the key's account. null when Immich gives no usable answer.
+export async function immichSharedAlbums(
+  url: string,
+  apiKey: string,
+): Promise<string[] | null> {
+  const res = await fetch(`${url}/api/albums?isOwned=false`, {
+    headers: { 'x-api-key': apiKey },
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => null)
+  if (!res?.ok) return null
+  const albums: unknown = await res.json().catch(() => null)
+  if (!Array.isArray(albums)) return null
+  return albums.map((a: { id: string }) => a.id.toLowerCase())
+}
+
 // Only Immich releases whose form has a label take one.
 export async function requestImmichAccess(
   effects: T.Effects,
@@ -199,10 +221,10 @@ export async function revokeImmichAccess(
 
 // Immich answers 401 both while the request is pending and after a denial.
 export async function immichKeyOwner(
-  address: string,
+  url: string,
   apiKey: string,
 ): Promise<{ id: string; email: string } | 'unapproved' | 'no-answer'> {
-  const res = await fetch(`${immichUrl(address)}/api/users/me`, {
+  const res = await fetch(`${url}/api/users/me`, {
     headers: { 'x-api-key': apiKey },
     signal: AbortSignal.timeout(10_000),
   }).catch(() => null)
@@ -214,3 +236,37 @@ export async function immichKeyOwner(
     )
   return res.json()
 }
+
+// Whose key this is on an Immich server elsewhere. null when the key works but lacks user.read.
+export async function externalKeyOwner(
+  url: string,
+  apiKey: string,
+): Promise<{ id: string; email: string } | null> {
+  const res = await fetch(`${url}/api/users/me`, {
+    headers: { 'x-api-key': apiKey },
+    signal: AbortSignal.timeout(15_000),
+  }).catch((cause) => {
+    throw new Error(
+      i18n('ImmichFrame cannot reach an Immich server at ${url}', { url }),
+      { cause },
+    )
+  })
+  if (res.status === 401)
+    throw new Error(i18n('That Immich server does not accept the API key'))
+  if (res.status === 403) return null
+  const owner: unknown = res.ok ? await res.json().catch(() => null) : null
+  if (
+    !owner ||
+    typeof owner !== 'object' ||
+    typeof (owner as { id?: unknown }).id !== 'string' ||
+    typeof (owner as { email?: unknown }).email !== 'string'
+  )
+    throw new Error(
+      i18n('ImmichFrame cannot reach an Immich server at ${url}', { url }),
+    )
+  return owner as { id: string; email: string }
+}
+
+// Stable for one account of one server, and never an Immich user id, so it cannot collide with an account Connect Immich added.
+export const externalConnectionId = (url: string, account: string) =>
+  `external-${createHash('sha256').update(`${url}\n${account}`).digest('hex').slice(0, 16)}`

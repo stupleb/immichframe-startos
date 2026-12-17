@@ -15,7 +15,10 @@ export const dependencies = sdk.Dependencies.of().addDependency(
     healthChecks: [],
     enabled: async ({ effects }) =>
       !!(await storeJson
-        .read((s) => s.immichConnections.length > 0 || !!s.immichRequest)
+        .read(
+          (s) =>
+            s.immichConnections.some((c) => !c.serverUrl) || !!s.immichRequest,
+        )
         .const(effects)),
   }),
 )

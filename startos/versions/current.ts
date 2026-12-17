@@ -1,17 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '1.0.40.0:0',
+  version: '1.0.40.0:2',
   releaseNotes: {
     en_US:
-      'ImmichFrame 1.0.40.0 adds birthday memories, shows the crops and rotations made in Immich, and displays correctly with memories turned on and on LG webOS TVs. An Immich server added on the admin page must run Immich 3.3.0 or newer.',
+      'A new action, Add External Immich, adds an account from an Immich server elsewhere with an API key you made there. Manage Slideshows then lists it beside the accounts from Connect Immich, so each slideshow can show any mix of people and servers, and Show shared albums covers those accounts too.',
     es_ES:
-      'ImmichFrame 1.0.40.0 añade los recuerdos de cumpleaños, muestra los recortes y giros hechos en Immich, y se ve correctamente con los recuerdos activados y en los televisores LG webOS. Un servidor Immich añadido en la página de administración debe usar Immich 3.3.0 o posterior.',
+      'Una nueva acción, Añadir Immich externo, añade una cuenta de un servidor de Immich en otro lugar con una clave de API que creaste allí. Gestionar presentaciones la muestra entonces junto a las cuentas de Conectar Immich, así que cada presentación puede mostrar cualquier combinación de personas y servidores, y Mostrar álbumes compartidos también cubre esas cuentas.',
     de_DE:
-      'ImmichFrame 1.0.40.0 bringt Geburtstagserinnerungen, zeigt die in Immich vorgenommenen Zuschnitte und Drehungen und wird mit aktivierten Erinnerungen sowie auf LG-webOS-Fernsehern korrekt angezeigt. Ein auf der Admin-Seite hinzugefügter Immich-Server muss Immich 3.3.0 oder neuer verwenden.',
+      'Eine neue Aktion, „Externes Immich hinzufügen“, fügt ein Konto von einem Immich-Server anderswo hinzu, mit einem API-Schlüssel, den du dort erstellt hast. „Diashows verwalten“ führt es dann neben den Konten aus „Immich verbinden“ auf, sodass jede Diashow eine beliebige Mischung aus Personen und Servern zeigen kann, und „Geteilte Alben anzeigen“ gilt auch für diese Konten.',
     pl_PL:
-      'ImmichFrame 1.0.40.0 dodaje wspomnienia urodzinowe, pokazuje przycięcia i obroty wykonane w Immich oraz wyświetla się poprawnie z włączonymi wspomnieniami i na telewizorach LG webOS. Serwer Immich dodany na stronie administracyjnej musi mieć Immich 3.3.0 lub nowszy.',
-    fr_FR: `ImmichFrame 1.0.40.0 ajoute les souvenirs d'anniversaire, affiche les recadrages et rotations faits dans Immich, et s'affiche correctement avec les souvenirs activés et sur les téléviseurs LG webOS. Un serveur Immich ajouté sur la page d'administration doit utiliser Immich 3.3.0 ou une version plus récente.`,
+      'Nowa akcja „Dodaj zewnętrzny Immich” dodaje konto z serwera Immich w innym miejscu za pomocą klucza API, który tam utworzyłeś. „Zarządzaj pokazami slajdów” pokazuje je wtedy obok kont z „Połącz Immich”, więc każdy pokaz slajdów może pokazywać dowolne połączenie osób i serwerów, a „Pokazuj udostępnione albumy” obejmuje także te konta.',
+    fr_FR:
+      "Une nouvelle action, « Ajouter un Immich externe », ajoute un compte d'un serveur Immich situé ailleurs avec une clé API que vous y avez créée. « Gérer les diaporamas » l'affiche alors à côté des comptes de Connecter Immich ; chaque diaporama peut donc afficher n'importe quelle combinaison de personnes et de serveurs, et « Afficher les albums partagés » couvre aussi ces comptes.",
   },
   migrations: {
     up: async ({ effects }) => {},
