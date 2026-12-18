@@ -1,17 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '1.0.40.0:0',
+  version: '1.0.40.0:3',
   releaseNotes: {
     en_US:
-      'ImmichFrame 1.0.40.0 adds birthday memories, shows the crops and rotations made in Immich, and displays correctly with memories turned on and on LG webOS TVs. An Immich server added on the admin page must run Immich 3.3.0 or newer.',
+      'Connect Immich now raises the Approve Access task here, on ImmichFrame’s page, and opens it with the account you named already selected. This needs the Immich release that supports it; with an older Immich the task still appears on Immich’s page.',
     es_ES:
-      'ImmichFrame 1.0.40.0 añade los recuerdos de cumpleaños, muestra los recortes y giros hechos en Immich, y se ve correctamente con los recuerdos activados y en los televisores LG webOS. Un servidor Immich añadido en la página de administración debe usar Immich 3.3.0 o posterior.',
+      'Conectar Immich crea ahora la tarea «Aprobar acceso» aquí, en la página de ImmichFrame, y la abre con la cuenta que indicaste ya seleccionada. Requiere la versión de Immich que lo admite; con un Immich anterior, la tarea sigue apareciendo en la página de Immich.',
     de_DE:
-      'ImmichFrame 1.0.40.0 bringt Geburtstagserinnerungen, zeigt die in Immich vorgenommenen Zuschnitte und Drehungen und wird mit aktivierten Erinnerungen sowie auf LG-webOS-Fernsehern korrekt angezeigt. Ein auf der Admin-Seite hinzugefügter Immich-Server muss Immich 3.3.0 oder neuer verwenden.',
+      '„Immich verbinden“ legt die Aufgabe „Zugriff genehmigen“ jetzt hier auf der Seite von ImmichFrame an und öffnet sie mit dem von dir genannten Konto als Auswahl. Dafür ist die Immich-Version nötig, die das unterstützt; mit einem älteren Immich erscheint die Aufgabe weiterhin auf der Seite von Immich.',
     pl_PL:
-      'ImmichFrame 1.0.40.0 dodaje wspomnienia urodzinowe, pokazuje przycięcia i obroty wykonane w Immich oraz wyświetla się poprawnie z włączonymi wspomnieniami i na telewizorach LG webOS. Serwer Immich dodany na stronie administracyjnej musi mieć Immich 3.3.0 lub nowszy.',
-    fr_FR: `ImmichFrame 1.0.40.0 ajoute les souvenirs d'anniversaire, affiche les recadrages et rotations faits dans Immich, et s'affiche correctement avec les souvenirs activés et sur les téléviseurs LG webOS. Un serveur Immich ajouté sur la page d'administration doit utiliser Immich 3.3.0 ou une version plus récente.`,
+      '„Połącz Immich” tworzy teraz zadanie „Zatwierdź dostęp” tutaj, na stronie ImmichFrame, i otwiera je z już wybranym kontem, które wskazałeś. Wymaga to wersji Immich, która to obsługuje; przy starszym Immich zadanie nadal pojawia się na stronie Immich.',
+    fr_FR:
+      "Connecter Immich crée désormais la tâche « Approuver l'accès » ici, sur la page d'ImmichFrame, et l'ouvre avec le compte que vous avez indiqué déjà sélectionné. Il faut la version d'Immich qui le prend en charge ; avec un Immich plus ancien, la tâche apparaît toujours sur la page d'Immich.",
   },
   migrations: {
     up: async ({ effects }) => {},

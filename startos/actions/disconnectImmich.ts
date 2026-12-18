@@ -2,6 +2,8 @@ import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
 import {
+  clearImmichApprovalTask,
+  connectionName,
   immichRunning,
   immichVersion,
   readSettings,
@@ -24,7 +26,7 @@ const inputSpec = InputSpec.of({
         ...Object.fromEntries(
           (store?.immichConnections ?? []).map((c) => [
             c.immichUserId,
-            c.email,
+            connectionName(c),
           ]),
         ),
         ...(store?.immichRequest && {
@@ -47,7 +49,7 @@ export const disconnectImmich = sdk.Action.withInput(
   async ({ effects }) => ({
     name: i18n('Disconnect Immich'),
     description: i18n(
-      'Remove an Immich account from every slideshow and delete the key ImmichFrame used for it, or withdraw a request still waiting for approval in Immich.',
+      'Remove an Immich account from every slideshow, or withdraw a request still waiting for approval in Immich. The key ImmichFrame used for an account from Immich on this server is deleted.',
     ),
     warning: null,
     allowedStatuses: 'only-running',
@@ -75,8 +77,8 @@ export const disconnectImmich = sdk.Action.withInput(
         ? store.immichRequest?.apiKey
         : null)
     if (!apiKey) throw new Error(i18n('That Immich account is not connected'))
-    // An uninstalled Immich took its keys with it.
-    if (await immichVersion(effects).once()) {
+    // An uninstalled Immich took its keys with it, and a key made on a server elsewhere is its owner's to delete.
+    if (!connection?.serverUrl && (await immichVersion(effects).once())) {
       if (!(await immichRunning(effects)))
         throw new Error(i18n('Start Immich first'))
       await withImmichDependency(effects, true, () =>
@@ -85,13 +87,12 @@ export const disconnectImmich = sdk.Action.withInput(
     }
 
     if (!connection) {
+      await clearImmichApprovalTask(effects)
       await storeJson.merge(effects, { immichRequest: null })
       return {
         version: '1',
         title: i18n('Request Withdrawn'),
-        message: i18n(
-          'Immich no longer asks to approve ImmichFrame’s request.',
-        ),
+        message: i18n('ImmichFrame no longer asks you to approve its request.'),
         result: null,
       }
     }
@@ -122,10 +123,15 @@ export const disconnectImmich = sdk.Action.withInput(
     return {
       version: '1',
       title: i18n('Immich Disconnected'),
-      message: i18n(
-        'No slideshow shows ${email}’s photos any more, and the key ImmichFrame used is deleted from Immich.',
-        { email: connection.email },
-      ),
+      message: connection.serverUrl
+        ? i18n(
+            'No slideshow shows ${email}’s photos any more. To retire the key ImmichFrame used, delete it in that Immich account, under Account Settings → API Keys.',
+            { email: connectionName(connection) },
+          )
+        : i18n(
+            'No slideshow shows ${email}’s photos any more, and the key ImmichFrame used is deleted from Immich.',
+            { email: connection.email },
+          ),
       result: null,
     }
   },

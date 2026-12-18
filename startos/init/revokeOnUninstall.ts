@@ -6,7 +6,11 @@ import { revokeImmichAccess } from '../utils'
 export const revokeOnUninstall = sdk.setupOnUninit(async (effects, target) => {
   if (target) return
   const store = await storeJson.read().once()
-  if (!store?.immichConnections.length && !store?.immichRequest) return
+  if (
+    !store?.immichConnections.some((c) => !c.serverUrl) &&
+    !store?.immichRequest
+  )
+    return
   await revokeImmichAccess(effects, null).catch((e) =>
     console.error(`Could not revoke ImmichFrame's access to Immich: ${e}`),
   )

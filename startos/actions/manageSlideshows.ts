@@ -4,6 +4,7 @@ import { Slideshow, storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
 import {
+  connectionName,
   freePort,
   mainSlideshowId,
   newSlideshowId,
@@ -103,15 +104,22 @@ const inputSpec = InputSpec.of({
           accounts: Value.dynamicMultiselect(async () => ({
             name: i18n('Immich accounts'),
             description: i18n(
-              'The accounts added by Connect Immich whose photos this slideshow shows. Choose which of their photos on this slideshow’s Admin interface.',
+              'The accounts whose photos this slideshow shows: any of those added by Connect Immich, from Immich on this server, and by Add External Immich, from an Immich server elsewhere. Choose which of their photos on this slideshow’s Admin interface.',
             ),
             values: Object.fromEntries(
               (
                 (await storeJson.read((s) => s.immichConnections).once()) ?? []
-              ).map((c) => [c.immichUserId, c.email]),
+              ).map((c) => [c.immichUserId, connectionName(c)]),
             ),
             default: [],
           })),
+          sharedAlbums: Value.toggle({
+            name: i18n('Show shared albums'),
+            description: i18n(
+              'Shows every album other people share with this slideshow’s Immich accounts, and picks up a newly shared album within a minute. An account with albums shared with it then shows those albums and any others set on the Admin interface, not its whole library.',
+            ),
+            default: false,
+          }),
         }),
       },
     ),
@@ -148,6 +156,7 @@ export const manageSlideshows = sdk.Action.withInput(
         ...(s.adminPassword && { adminPassword: s.adminPassword }),
         timeZone: s.timeZone,
         accounts: s.accounts,
+        sharedAlbums: s.sharedAlbums,
       })),
     }
   },
@@ -202,6 +211,8 @@ export const manageSlideshows = sdk.Action.withInput(
                 !e.accounts.includes(a),
             ),
           ],
+          sharedAlbums: e.sharedAlbums,
+          syncedAlbums: old?.syncedAlbums ?? {},
         }
       })
       removed = s.slideshows.filter(
