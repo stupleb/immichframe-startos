@@ -1,17 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '1.0.40.0:1',
+  version: '1.0.40.0:2',
   releaseNotes: {
     en_US:
-      'Manage Slideshows has a new option, Show shared albums: a slideshow then shows every album other people share with its Immich accounts and picks up newly shared albums by itself, so a dedicated frame account needs no album IDs.',
+      'A new action, Add External Immich, adds an account from an Immich server elsewhere with an API key you made there. Manage Slideshows then lists it beside the accounts from Connect Immich, so each slideshow can show any mix of people and servers, and Show shared albums covers those accounts too.',
     es_ES:
-      'Gestionar presentaciones tiene una nueva opción, Mostrar álbumes compartidos: la presentación muestra entonces todos los álbumes que otras personas comparten con sus cuentas de Immich y recoge por sí sola los recién compartidos, así que una cuenta dedicada al marco no necesita ningún ID de álbum.',
+      'Una nueva acción, Añadir Immich externo, añade una cuenta de un servidor de Immich en otro lugar con una clave de API que creaste allí. Gestionar presentaciones la muestra entonces junto a las cuentas de Conectar Immich, así que cada presentación puede mostrar cualquier combinación de personas y servidores, y Mostrar álbumes compartidos también cubre esas cuentas.',
     de_DE:
-      '„Diashows verwalten“ hat eine neue Option, „Geteilte Alben anzeigen“: Die Diashow zeigt dann jedes Album, das andere mit ihren Immich-Konten teilen, und übernimmt neu geteilte Alben von selbst, sodass ein eigenes Konto für den Bilderrahmen keine Album-IDs braucht.',
+      'Eine neue Aktion, „Externes Immich hinzufügen“, fügt ein Konto von einem Immich-Server anderswo hinzu, mit einem API-Schlüssel, den du dort erstellt hast. „Diashows verwalten“ führt es dann neben den Konten aus „Immich verbinden“ auf, sodass jede Diashow eine beliebige Mischung aus Personen und Servern zeigen kann, und „Geteilte Alben anzeigen“ gilt auch für diese Konten.',
     pl_PL:
-      '„Zarządzaj pokazami slajdów” ma nową opcję „Pokazuj udostępnione albumy”: pokaz slajdów pokazuje wtedy każdy album, który inne osoby udostępniają jego kontom Immich, i sam uwzględnia nowo udostępnione albumy, więc konto przeznaczone dla ramki nie potrzebuje żadnych identyfikatorów albumów.',
-    fr_FR: `« Gérer les diaporamas » a une nouvelle option, « Afficher les albums partagés » : le diaporama affiche alors tous les albums que d'autres personnes partagent avec ses comptes Immich et prend en compte de lui-même les albums nouvellement partagés ; un compte dédié au cadre n'a donc besoin d'aucun identifiant d'album.`,
+      'Nowa akcja „Dodaj zewnętrzny Immich” dodaje konto z serwera Immich w innym miejscu za pomocą klucza API, który tam utworzyłeś. „Zarządzaj pokazami slajdów” pokazuje je wtedy obok kont z „Połącz Immich”, więc każdy pokaz slajdów może pokazywać dowolne połączenie osób i serwerów, a „Pokazuj udostępnione albumy” obejmuje także te konta.',
+    fr_FR:
+      "Une nouvelle action, « Ajouter un Immich externe », ajoute un compte d'un serveur Immich situé ailleurs avec une clé API que vous y avez créée. « Gérer les diaporamas » l'affiche alors à côté des comptes de Connecter Immich ; chaque diaporama peut donc afficher n'importe quelle combinaison de personnes et de serveurs, et « Afficher les albums partagés » couvre aussi ces comptes.",
   },
   migrations: {
     up: async ({ effects }) => {},

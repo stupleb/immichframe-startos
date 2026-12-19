@@ -36,6 +36,8 @@ const shape = z.looseObject({
         immichUserId: z.string(),
         email: z.string(),
         apiKey: z.string(),
+        // Set on an account of an Immich server elsewhere; null on one Connect Immich added.
+        serverUrl: z.string().nullable().catch(null),
       }),
     )
     .catch([]),

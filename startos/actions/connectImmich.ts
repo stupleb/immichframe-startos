@@ -7,6 +7,7 @@ import {
   immichMinVersion,
   immichRunning,
   immichSupported,
+  immichUrl,
   immichVersion,
   newImmichKey,
   requestImmichAccess,
@@ -100,7 +101,7 @@ export const connectImmich = sdk.Action.withInput(
         const address = await immichBridgeAddress(effects).once()
         if (!address)
           throw new Error(i18n('Immich has no address ImmichFrame can reach'))
-        const owner = await immichKeyOwner(address, previous)
+        const owner = await immichKeyOwner(immichUrl(address), previous)
         if (owner === 'no-answer')
           throw new Error(i18n('Immich is not answering'))
         if (owner !== 'unapproved')

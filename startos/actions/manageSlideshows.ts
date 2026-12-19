@@ -4,6 +4,7 @@ import { Slideshow, storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
 import {
+  connectionName,
   freePort,
   mainSlideshowId,
   newSlideshowId,
@@ -103,12 +104,12 @@ const inputSpec = InputSpec.of({
           accounts: Value.dynamicMultiselect(async () => ({
             name: i18n('Immich accounts'),
             description: i18n(
-              'The accounts added by Connect Immich whose photos this slideshow shows. Choose which of their photos on this slideshow’s Admin interface.',
+              'The accounts whose photos this slideshow shows: any of those added by Connect Immich, from Immich on this server, and by Add External Immich, from an Immich server elsewhere. Choose which of their photos on this slideshow’s Admin interface.',
             ),
             values: Object.fromEntries(
               (
                 (await storeJson.read((s) => s.immichConnections).once()) ?? []
-              ).map((c) => [c.immichUserId, c.email]),
+              ).map((c) => [c.immichUserId, connectionName(c)]),
             ),
             default: [],
           })),
