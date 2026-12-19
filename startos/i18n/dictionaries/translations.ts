@@ -76,6 +76,10 @@ export default {
     107: 'Secreto de acceso',
     108: 'Introdúcelo una vez en cada marco de esta presentación: en el campo del secreto de la app ImmichFrame, o en la página que muestra un navegador. Se conserva mientras la presentación es pública. Genera uno nuevo tras perder un marco; todos los marcos de esta presentación necesitarán entonces el nuevo.',
     109: 'Al menos 32 caracteres: letras sin acentos, dígitos y símbolos, sin espacios',
+    114: 'Mostrar álbumes compartidos',
+    115: 'Muestra todos los álbumes que otras personas comparten con las cuentas de Immich de esta presentación, y recoge un álbum recién compartido en menos de un minuto. Una cuenta con álbumes compartidos con ella muestra entonces esos álbumes y los demás indicados en la interfaz de Administración, no toda su biblioteca.',
+    116: 'Álbumes compartidos',
+    117: 'Álbumes compartidos mostrados: ${count}',
   },
   de_DE: {
     8: 'Immich-Konto',
@@ -152,6 +156,10 @@ export default {
     107: 'Zugangsgeheimnis',
     108: 'Gib es einmal auf jedem Bilderrahmen dieser Diashow ein: im Geheimnis-Feld der ImmichFrame-App oder auf der Seite, die ein Browser zeigt. Es bleibt erhalten, solange die Diashow öffentlich ist. Erzeuge nach dem Verlust eines Bilderrahmens ein neues; jeder Bilderrahmen dieser Diashow braucht dann das neue.',
     109: 'Mindestens 32 Zeichen: Buchstaben ohne Akzente oder Umlaute, Ziffern und Symbole, ohne Leerzeichen',
+    114: 'Geteilte Alben anzeigen',
+    115: 'Zeigt jedes Album, das andere mit den Immich-Konten dieser Diashow teilen, und übernimmt ein neu geteiltes Album innerhalb einer Minute. Ein Konto, mit dem Alben geteilt werden, zeigt dann diese Alben und alle weiteren, die in der Admin-Oberfläche eingetragen sind, nicht seine ganze Bibliothek.',
+    116: 'Geteilte Alben',
+    117: 'Angezeigte geteilte Alben: ${count}',
   },
   pl_PL: {
     8: 'Konto Immich',
@@ -228,6 +236,10 @@ export default {
     107: 'Sekret dostępu',
     108: 'Wpisz go raz na każdej ramce tego pokazu slajdów: w polu sekretu w aplikacji ImmichFrame albo na stronie, którą pokazuje przeglądarka. Jest zachowywany, gdy pokaz slajdów jest publiczny. Po zgubieniu ramki wygeneruj nowy; każda ramka tego pokazu slajdów będzie wtedy potrzebować nowego.',
     109: 'Co najmniej 32 znaki: litery bez znaków diakrytycznych, cyfry i symbole, bez spacji',
+    114: 'Pokazuj udostępnione albumy',
+    115: 'Pokazuje każdy album, który inne osoby udostępniają kontom Immich tego pokazu slajdów, i uwzględnia nowo udostępniony album w ciągu minuty. Konto, któremu udostępniono albumy, pokazuje wtedy te albumy oraz pozostałe ustawione w interfejsie administracyjnym, a nie całą swoją bibliotekę.',
+    116: 'Udostępnione albumy',
+    117: 'Pokazywane udostępnione albumy: ${count}',
   },
   fr_FR: {
     8: 'Compte Immich',
@@ -304,5 +316,9 @@ export default {
     107: "Secret d'accès",
     108: "Saisissez-le une fois sur chaque cadre de ce diaporama : dans le champ du secret de l'application ImmichFrame, ou sur la page qu'affiche un navigateur. Il est conservé tant que le diaporama est public. Générez-en un nouveau après la perte d'un cadre ; chaque cadre de ce diaporama a alors besoin du nouveau.",
     109: 'Au moins 32 caractères : lettres sans accents, chiffres et symboles, sans espaces',
+    114: 'Afficher les albums partagés',
+    115: `Affiche tous les albums que d'autres personnes partagent avec les comptes Immich de ce diaporama, et prend en compte un album nouvellement partagé en moins d'une minute. Un compte avec lequel des albums sont partagés affiche alors ces albums et ceux indiqués dans l'interface d'administration, et non toute sa bibliothèque.`,
+    116: 'Albums partagés',
+    117: 'Albums partagés affichés : ${count}',
   },
 } satisfies Record<string, LangDict>

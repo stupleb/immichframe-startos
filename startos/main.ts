@@ -7,6 +7,7 @@ import {
   immichBridgeAddress,
   immichKeyOwner,
   immichRunning,
+  immichSharedAlbums,
   immichUrl,
   immichVersion,
   readSettings,
@@ -27,6 +28,9 @@ export const main = sdk.setupMain(async ({ effects }) =>
           adminPassword: sl.adminPassword,
           timeZone: sl.timeZone,
           accounts: sl.accounts,
+          syncsAlbums:
+            sl.sharedAlbums ||
+            Object.values(sl.syncedAlbums).some((ids) => ids.length > 0),
         })),
         connections: s.immichConnections.map((c) => ({
           immichUserId: c.immichUserId,
@@ -159,7 +163,7 @@ export const main = sdk.setupMain(async ({ effects }) =>
     }
     if (!immichInstalled) return daemons
 
-    return daemons.addHealthCheck('immich-access', {
+    const checked = daemons.addHealthCheck('immich-access', {
       ready: {
         display: i18n('Immich Access'),
         trigger: sdk.trigger.cooldownTrigger(15_000),
@@ -283,5 +287,103 @@ export const main = sdk.setupMain(async ({ effects }) =>
       },
       requires: slideshows.map((s) => `apply-settings-${s.id}`) as never[],
     })
+    // Turning the option off still takes one pass, to remove the albums the package added.
+    if (!slideshows.some((s) => s.syncsAlbums)) return checked
+
+    // Stands in for an upstream setting: ImmichFrame takes albums by ID only, so the package keeps each account's list in step with what Immich says is shared with it.
+    return checked.addHealthCheck('shared-albums', {
+      ready: {
+        display: i18n('Shared Albums'),
+        trigger: sdk.trigger.cooldownTrigger(60_000),
+        // Like immich-access, this closure outlives reconciles, so it reads its state fresh.
+        fn: async () => {
+          const current = await storeJson.read().once()
+          if (!(await immichRunning(effects)))
+            return {
+              result: 'loading',
+              message: i18n('Immich is not running'),
+            }
+          const address = await immichBridgeAddress(effects).once()
+          if (!address)
+            return {
+              result: 'failure',
+              message: i18n('Immich has no address ImmichFrame can reach'),
+            }
+
+          let count = 0
+          let unanswered = false
+          const synced: Record<string, Record<string, string[]>> = {}
+          for (const sl of current?.slideshows ?? []) {
+            const recorded = Object.values(sl.syncedAlbums).some(
+              (ids) => ids.length > 0,
+            )
+            if (!sl.adminPassword || (!sl.sharedAlbums && !recorded)) continue
+            const settings = await readSettings(sl.port, sl.adminPassword)
+            const next: Record<string, string[]> = {}
+            let changed = false
+            for (const c of current?.immichConnections ?? []) {
+              // An account taken off the slideshow lost its settings entry, albums included.
+              if (!sl.accounts.includes(c.immichUserId)) continue
+              const before = sl.syncedAlbums[c.immichUserId] ?? []
+              const account = settings.Accounts.find(
+                (a) => a.apiKey === c.apiKey,
+              )
+              const shared = sl.sharedAlbums
+                ? await immichSharedAlbums(address, c.apiKey)
+                : []
+              if (!account || !shared) {
+                // Without an answer, the albums already shown stay.
+                if (!shared) unanswered = true
+                if (before.length) next[c.immichUserId] = before
+                continue
+              }
+              const albums = (account.albums ?? []).map((a) => a.toLowerCase())
+              const wanted = [
+                ...albums.filter(
+                  (a) => !before.includes(a) || shared.includes(a),
+                ),
+                ...shared.filter((a) => !albums.includes(a)),
+              ]
+              if (wanted.join() !== albums.join()) {
+                account.albums = wanted
+                changed = true
+              }
+              const added = shared.filter(
+                (a) => before.includes(a) || !albums.includes(a),
+              )
+              if (added.length) next[c.immichUserId] = added
+              count += shared.length
+            }
+            if (changed)
+              await writeSettings(sl.port, sl.adminPassword, settings)
+            if (JSON.stringify(next) !== JSON.stringify(sl.syncedAlbums))
+              synced[sl.id] = next
+          }
+          if (Object.keys(synced).length)
+            await storeJson.update(effects, (s) =>
+              s
+                ? {
+                    ...s,
+                    slideshows: s.slideshows.map((sl) =>
+                      synced[sl.id]
+                        ? { ...sl, syncedAlbums: synced[sl.id] }
+                        : sl,
+                    ),
+                  }
+                : null,
+            )
+
+          return unanswered
+            ? { result: 'loading', message: i18n('Immich is not answering') }
+            : {
+                result: 'success',
+                message: i18n('Shared albums shown: ${count}', {
+                  count: String(count),
+                }),
+              }
+        },
+      },
+      requires: slideshows.map((s) => `apply-settings-${s.id}`) as never[],
+    }) as unknown as typeof checked
   }),
 )

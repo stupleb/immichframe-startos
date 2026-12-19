@@ -56,7 +56,17 @@ An account shows its whole library until you narrow it, including one added by *
 
 A photo shows when it matches any of these. **Excluded albums**, the date fields and **Minimum rating** then narrow that set, and ticking **Archived** or **Videos** adds archived photos or videos. **Memories** adds the day's Immich memories: **On this day memories** and **Birthday memories** choose which kinds, and a birthday memory needs the person's birth date set in Immich. On its own, **Memories** shows only those. To show a hand-picked set, put the photos in an Immich album and use its ID.
 
-A shared album shows only the photos of the account it's set on, not those other people added. To show everyone's, run **Connect Immich** for each person, approve it with their account, and give each account the same album ID. A person, though, usually has a different ID in each account, so copy each account's **People** IDs while signed in to Immich as that account.
+A person usually has a different ID in each account, so copy each account's **People** IDs while signed in to Immich as that account.
+
+### Show whatever is shared with an account
+
+To put photos on a frame by sharing them, without copying album IDs, turn on **Show shared albums** for the slideshow in **Manage Slideshows**. The slideshow then shows every album other people share with its accounts, and a newly shared album appears within a minute. Stop sharing an album and it leaves the slideshow the same way.
+
+This suits an Immich account made just for the frame: connect it with **Connect Immich**, turn the option on, and share albums with that account in Immich.
+
+- An account with albums shared with it shows those albums, plus anything else you set on the **Admin** interface, and no longer its whole library.
+- The shared albums appear in the account's **Albums** list on the **Admin** interface. Leave them there; an ID you remove comes back, and turning the option off removes the ones it added.
+- An album the account owns is not included. Add its ID to **Albums** yourself.
 
 ### More than one slideshow
 
@@ -70,6 +80,6 @@ When you connect someone with **Connect Immich**, tick the slideshows that shoul
 
 ### Actions
 
-- **Manage Slideshows** — add, rename and remove slideshows, choose which connected accounts each one shows, and make each one private or public. Each private slideshow's **Access Secret** is shown here, to copy onto its frames. Switching back to private keeps the same secret, so frames that already had it keep working. **Generate** makes a new one, for example after losing a frame; enter it again on each of that slideshow's frames afterwards. Each slideshow's **Admin Password** and **Time Zone** are here too. Renaming a slideshow, or changing its admin password or time zone, restarts that slideshow only.
+- **Manage Slideshows** — add, rename and remove slideshows, choose which connected accounts each one shows and whether it shows the albums shared with them, and make each one private or public. Each private slideshow's **Access Secret** is shown here, to copy onto its frames. Switching back to private keeps the same secret, so frames that already had it keep working. **Generate** makes a new one, for example after losing a frame; enter it again on each of that slideshow's frames afterwards. Each slideshow's **Admin Password** and **Time Zone** are here too. Renaming a slideshow, or changing its admin password or time zone, restarts that slideshow only.
 - **Connect Immich** — ask Immich on this server for one person's photos. You approve the request in Immich's tasks and choose the account there, and ImmichFrame then adds it to the slideshows you ticked, with its own read-only key, which Immich lists as "StartOS: immichframe". Choosing an account that's already connected replaces its key and keeps the account's settings. If you denied the request, run it again.
 - **Disconnect Immich** — remove an account from every slideshow and delete its key from Immich, or withdraw a request you haven't approved.
