@@ -2,6 +2,7 @@ import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
 import {
+  clearImmichApprovalTask,
   connectionName,
   immichRunning,
   immichVersion,
@@ -86,13 +87,12 @@ export const disconnectImmich = sdk.Action.withInput(
     }
 
     if (!connection) {
+      await clearImmichApprovalTask(effects)
       await storeJson.merge(effects, { immichRequest: null })
       return {
         version: '1',
         title: i18n('Request Withdrawn'),
-        message: i18n(
-          'Immich no longer asks to approve ImmichFrame’s request.',
-        ),
+        message: i18n('ImmichFrame no longer asks you to approve its request.'),
         result: null,
       }
     }

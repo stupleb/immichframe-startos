@@ -232,11 +232,11 @@ export const main = sdk.setupMain(async ({ effects }) =>
                 waiting: true,
                 message: label
                   ? i18n(
-                      'Approve ImmichFrame’s request for ${label} in Immich’s tasks. If you denied it, run Disconnect Immich to stop asking, or Connect Immich to ask again.',
+                      'Approve ImmichFrame’s request for ${label} in its Approve Access task. If you denied it, run Disconnect Immich to stop asking, or Connect Immich to ask again.',
                       { label },
                     )
                   : i18n(
-                      'Approve ImmichFrame’s request in Immich’s tasks. If you denied it, run Disconnect Immich to stop asking, or Connect Immich to ask again.',
+                      'Approve ImmichFrame’s request in its Approve Access task. If you denied it, run Disconnect Immich to stop asking, or Connect Immich to ask again.',
                     ),
               }
 

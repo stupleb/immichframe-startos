@@ -2,6 +2,7 @@ import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
 import {
+  clearImmichApprovalTask,
   immichBridgeAddress,
   immichKeyOwner,
   immichMinVersion,
@@ -22,7 +23,7 @@ const inputSpec = InputSpec.of({
   label: Value.text({
     name: i18n('Immich Account Email'),
     description: i18n(
-      'The email of the Immich account whose photos to show. Immich shows it with the request, so you choose that account when you approve.',
+      'The email of the Immich account whose photos to show. The approval opens with that account selected.',
     ),
     required: false,
     default: null,
@@ -59,7 +60,7 @@ export const connectImmich = sdk.Action.withInput(
     return {
       name: i18n('Connect Immich'),
       description: i18n(
-        'Ask Immich on this server to let slideshows show one person’s photos. You approve the request in Immich’s tasks and choose the account there. Run it once for each person. Choosing an account that is already connected replaces its key and keeps its slideshow settings.',
+        'Ask Immich on this server to let slideshows show one person’s photos. You approve the request in the Approve Access task this raises and confirm the account there. Run it once for each person. Choosing an account that is already connected replaces its key and keeps its slideshow settings.',
       ),
       warning: null,
       allowedStatuses: 'only-running',
@@ -111,6 +112,7 @@ export const connectImmich = sdk.Action.withInput(
             ),
           )
         await revokeImmichAccess(effects, previous)
+        await clearImmichApprovalTask(effects)
       }
       // Recorded first, so Immich never holds a request whose key ImmichFrame lost.
       await storeJson.merge(effects, { immichRequest: request })
@@ -126,7 +128,7 @@ export const connectImmich = sdk.Action.withInput(
       version: '1',
       title: i18n('Approve in Immich'),
       message: i18n(
-        'Open Immich’s tasks, approve ImmichFrame’s request and choose whose photos to show. ImmichFrame then adds that account to the slideshows you chose, with its whole library. To add someone else, run Connect Immich again once this one is connected.',
+        'Open the Approve Access task, check whose photos to show and approve ImmichFrame’s request. ImmichFrame then adds that account to the slideshows you chose, with its whole library. To add someone else, run Connect Immich again once this one is connected.',
       ),
       result: null,
     }

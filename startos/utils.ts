@@ -189,12 +189,22 @@ export async function immichSharedAlbums(
   return albums.map((a: { id: string }) => a.id.toLowerCase())
 }
 
-// Only Immich releases whose form has a label take one.
+// Typed here: importing Immich's action would bundle its whole package.
+const immichApproveAccess = { id: 'approve-access' } as {
+  readonly id: 'approve-access'
+  readonly _INPUT: { request: string; account: string | null }
+}
+const immichApprovalTask = 'immich-approve-access'
+
+export const clearImmichApprovalTask = (effects: T.Effects) =>
+  sdk.action.clearTask(effects, immichApprovalTask)
+
+// An Immich whose form lacks noTask raises the approval task on its own page.
 export async function requestImmichAccess(
   effects: T.Effects,
   request: { apiKey: string; label: string | null },
 ) {
-  await sdk.action.run({
+  const res = await sdk.action.run({
     effects,
     packageId: IMMICH_ID,
     actionId: 'request-access',
@@ -202,8 +212,37 @@ export async function requestImmichAccess(
       keyHash: immichKeyHash(request.apiKey),
       permissions: immichKeyPermissions,
       ...('label' in spec && request.label ? { label: request.label } : {}),
+      ...('noTask' in spec ? { noTask: true } : {}),
     }),
   })
+  const requestId =
+    res?.version === '1' && res.result?.type === 'single'
+      ? res.result.value
+      : null
+  if (!requestId) return
+  await sdk.action.createTask(
+    effects,
+    IMMICH_ID,
+    immichApproveAccess,
+    'important',
+    {
+      reason: request.label
+        ? i18n('Approve showing ${label}’s Immich photos on your slideshows', {
+            label: request.label,
+          })
+        : i18n('Approve showing an Immich account’s photos on your slideshows'),
+      replayId: immichApprovalTask,
+      when: { condition: 'input-not-matches', once: true },
+      input: {
+        kind: 'partial',
+        accept: [{ request: requestId }],
+        set: {
+          request: requestId,
+          ...(request.label && { account: request.label }),
+        },
+      },
+    },
+  )
 }
 
 // With no key, Immich revokes every key and request ImmichFrame holds.
