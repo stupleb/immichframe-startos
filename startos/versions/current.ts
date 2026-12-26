@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '1.0.40.0:3',
+  version: '1.0.41.0:0',
   releaseNotes: {
     en_US:
-      'Connect Immich now raises the Approve Access task here, on ImmichFrame’s page, and opens it with the account you named already selected. This needs the Immich release that supports it; with an older Immich the task still appears on Immich’s page.',
+      'Updated ImmichFrame to 1.0.41.0, which needs Immich 4.0.0 or newer. Update Immich first on every server your slideshows show photos from.',
     es_ES:
-      'Conectar Immich crea ahora la tarea «Aprobar acceso» aquí, en la página de ImmichFrame, y la abre con la cuenta que indicaste ya seleccionada. Requiere la versión de Immich que lo admite; con un Immich anterior, la tarea sigue apareciendo en la página de Immich.',
+      'ImmichFrame actualizado a 1.0.41.0, que necesita Immich 4.0.0 o posterior. Actualiza primero Immich en cada servidor del que tus presentaciones muestran fotos.',
     de_DE:
-      '„Immich verbinden“ legt die Aufgabe „Zugriff genehmigen“ jetzt hier auf der Seite von ImmichFrame an und öffnet sie mit dem von dir genannten Konto als Auswahl. Dafür ist die Immich-Version nötig, die das unterstützt; mit einem älteren Immich erscheint die Aufgabe weiterhin auf der Seite von Immich.',
+      'ImmichFrame auf 1.0.41.0 aktualisiert, das Immich 4.0.0 oder neuer braucht. Aktualisiere zuerst Immich auf jedem Server, von dem deine Diashows Fotos zeigen.',
     pl_PL:
-      '„Połącz Immich” tworzy teraz zadanie „Zatwierdź dostęp” tutaj, na stronie ImmichFrame, i otwiera je z już wybranym kontem, które wskazałeś. Wymaga to wersji Immich, która to obsługuje; przy starszym Immich zadanie nadal pojawia się na stronie Immich.',
+      'Zaktualizowano ImmichFrame do wersji 1.0.41.0, która wymaga Immich 4.0.0 lub nowszego. Najpierw zaktualizuj Immich na każdym serwerze, z którego pochodzą zdjęcia w twoich pokazach slajdów.',
     fr_FR:
-      "Connecter Immich crée désormais la tâche « Approuver l'accès » ici, sur la page d'ImmichFrame, et l'ouvre avec le compte que vous avez indiqué déjà sélectionné. Il faut la version d'Immich qui le prend en charge ; avec un Immich plus ancien, la tâche apparaît toujours sur la page d'Immich.",
+      "ImmichFrame mis à jour vers la version 1.0.41.0, qui nécessite Immich 4.0.0 ou une version plus récente. Mettez d'abord Immich à jour sur chaque serveur dont vos diaporamas affichent les photos.",
   },
   migrations: {
     up: async ({ effects }) => {},

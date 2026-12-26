@@ -21,7 +21,7 @@ You can run several slideshows, each with its own photos, display settings, addr
 1. Run **Manage Slideshows**. Keep **Private**, unless anyone who can reach ImmichFrame may see your photos, and pick your **Time Zone** if you'll show calendars. The **Access Secret** and **Admin Password** are filled in for you; come back to this action whenever you need to copy them.
 2. Give ImmichFrame some photos:
    - If Immich runs on this server, run **Connect Immich**, entering the email of the Immich account to show if you like. Then open the **Approve Access** task that appears on ImmichFrame's page, check that the account selected is the one you want, and approve. The slideshow then shows that person's whole library. Repeat for each person.
-   - For an Immich server elsewhere, which must run Immich 3.3.0 or newer, create an API key in Immich under **Account Settings → API Keys**, with the permissions the configuration reference lists plus `user.read`. Then run **Add External Immich** with that server's address and the key. Repeat for each person.
+   - For an Immich server elsewhere, which must run Immich 4.0.0 or newer, create an API key in Immich under **Account Settings → API Keys**, with the permissions the configuration reference lists plus `user.read`. Then run **Add External Immich** with that server's address and the key. Repeat for each person.
 3. On each frame, open a **Slideshow** address and enter the access secret from **Manage Slideshows**. In the ImmichFrame app, paste the address and the secret into their own fields; a browser asks for the secret on the page. The frame remembers it, so you only do this once per frame.
 
 ## Using ImmichFrame

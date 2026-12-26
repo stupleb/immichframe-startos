@@ -45,7 +45,10 @@ Ignore `latest`. Both `linux/amd64` and `linux/arm64` must be listed.
      `user.read`. A new permission also has to be added to
      `dependentKeyPermissions` in immich-startos before **Connect Immich** can
      request it.
-3. If the minimum Immich version moved past `immichMinVersion` in
-   `startos/utils.ts`, raise it.
+3. If ImmichFrame's minimum Immich version (`MinimumSupportedVersion` in
+   `ImmichFrame.WebApi/Helpers/ImmichServerVersionChecker.cs`) moved past
+   `immichMinVersion` in `startos/utils.ts`, raise it: the Immich dependency,
+   **Connect Immich**, the **Immich Access** check and **Add External Immich** all
+   read it. Then change the version `README.md` and `instructions.md` give.
 4. Install the build, run **Connect Immich**, approve the request in Immich's
    tasks, and confirm the slideshow serves photos.

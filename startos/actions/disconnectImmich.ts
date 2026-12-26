@@ -81,9 +81,10 @@ export const disconnectImmich = sdk.Action.withInput(
     if (!connection?.serverUrl && (await immichVersion(effects).once())) {
       if (!(await immichRunning(effects)))
         throw new Error(i18n('Start Immich first'))
-      await withImmichDependency(effects, true, () =>
-        revokeImmichAccess(effects, apiKey),
-      )
+      await withImmichDependency(effects, true, async () => {
+        for (const key of [apiKey, ...(connection?.replacedKeys ?? [])])
+          await revokeImmichAccess(effects, key)
+      })
     }
 
     if (!connection) {
@@ -100,10 +101,11 @@ export const disconnectImmich = sdk.Action.withInput(
     for (const { port, adminPassword } of store.slideshows) {
       if (!adminPassword) continue
       const settings = await readSettings(port, adminPassword)
-      if (!settings.Accounts.some((a) => a.apiKey === apiKey)) continue
+      const keys = [apiKey, ...connection.replacedKeys]
+      if (!settings.Accounts.some((a) => keys.includes(a.apiKey))) continue
       await writeSettings(port, adminPassword, {
         ...settings,
-        Accounts: settings.Accounts.filter((a) => a.apiKey !== apiKey),
+        Accounts: settings.Accounts.filter((a) => !keys.includes(a.apiKey)),
       })
     }
     await storeJson.update(

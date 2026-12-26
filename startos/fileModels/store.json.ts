@@ -38,6 +38,8 @@ const shape = z.looseObject({
         apiKey: z.string(),
         // Set on an account of an Immich server elsewhere; null on one Connect Immich added.
         serverUrl: z.string().nullable().catch(null),
+        // Keys this account used before, while a slideshow may still hold one: apply-settings moves that entry to apiKey.
+        replacedKeys: z.array(z.string()).catch([]),
       }),
     )
     .catch([]),

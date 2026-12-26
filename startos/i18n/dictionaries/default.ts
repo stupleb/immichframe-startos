@@ -82,7 +82,7 @@ const dict = {
   'ImmichFrame cannot reach an Immich server at ${url}': 118,
   'That Immich server does not accept the API key': 119,
   'Immich Server Address': 120,
-  'The address of an Immich server elsewhere, as ImmichFrame can reach it, like https://photos.example.com. It must run Immich 3.3.0 or newer.': 121,
+  'The address of an Immich server elsewhere, as ImmichFrame can reach it, like https://photos.example.com. It must run Immich ${version} or newer.': 121,
   'Must be an address starting with http:// or https://': 122,
   'API Key': 123,
   'A key made in that Immich account, under Account Settings → API Keys, with the permissions ImmichFrame’s configuration reference lists. Add user.read so ImmichFrame can read the account’s email.': 124,
@@ -97,6 +97,7 @@ const dict = {
   'No slideshow shows ${email}’s photos any more. To retire the key ImmichFrame used, delete it in that Immich account, under Account Settings → API Keys.': 133,
   'Approve showing ${label}’s Immich photos on your slideshows': 134,
   'Approve showing an Immich account’s photos on your slideshows': 135,
+  'That server runs Immich ${version}. ImmichFrame needs Immich ${minimum} or newer.': 136,
 } as const
 
 /**

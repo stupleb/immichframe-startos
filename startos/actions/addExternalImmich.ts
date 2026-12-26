@@ -1,3 +1,4 @@
+import { ExtendedVersion, Version } from '@start9labs/start-sdk'
 import { storeJson } from '../fileModels/store.json'
 import { i18n } from '../i18n'
 import { sdk } from '../sdk'
@@ -5,18 +6,20 @@ import {
   connectionName,
   externalConnectionId,
   externalKeyOwner,
-  readSettings,
+  immichMinVersion,
   slideshowName,
-  writeSettings,
 } from '../utils'
 
 const { InputSpec, Value } = sdk
+
+const immichMinRelease = ExtendedVersion.parse(immichMinVersion).upstream
 
 const inputSpec = InputSpec.of({
   serverUrl: Value.text({
     name: i18n('Immich Server Address'),
     description: i18n(
-      'The address of an Immich server elsewhere, as ImmichFrame can reach it, like https://photos.example.com. It must run Immich 3.3.0 or newer.',
+      'The address of an Immich server elsewhere, as ImmichFrame can reach it, like https://photos.example.com. It must run Immich ${version} or newer.',
+      { version: immichMinRelease.toString() },
     ),
     required: true,
     default: null,
@@ -98,6 +101,32 @@ export const addExternalImmich = sdk.Action.withInput(
     if (!store || !slideshows.length)
       throw new Error(i18n('Choose at least one slideshow'))
 
+    const server: {
+      major: number
+      minor: number
+      patch: number
+      prerelease?: string | null
+    } | null = await fetch(`${serverUrl}/api/server/version`, {
+      signal: AbortSignal.timeout(15_000),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .catch(() => null)
+    const running =
+      server &&
+      [server.major, server.minor, server.patch].every(Number.isInteger) &&
+      new Version(
+        [server.major, server.minor, server.patch],
+        server.prerelease ? [server.prerelease] : [],
+      )
+    // A pre-release of the minimum compares lower, so it is refused too, as ImmichFrame does.
+    if (running && running.compare(immichMinRelease) === 'less')
+      throw new Error(
+        i18n(
+          'That server runs Immich ${version}. ImmichFrame needs Immich ${minimum} or newer.',
+          { version: running.toString(), minimum: immichMinRelease.toString() },
+        ),
+      )
+
     const owner = await externalKeyOwner(serverUrl, apiKey)
     if (!owner && !name)
       throw new Error(
@@ -105,30 +134,22 @@ export const addExternalImmich = sdk.Action.withInput(
           'This key cannot read its account’s email. Enter a name, or add user.read to the key.',
         ),
       )
+    // A key that cannot say whose it is counts as an account of its own.
+    const immichUserId = externalConnectionId(serverUrl, owner?.id ?? apiKey)
+    // A new key for an account already here takes over that account's entry, filters included.
+    const replaced = store.immichConnections.find(
+      (c) => c.immichUserId === immichUserId,
+    )
     const connection = {
-      // A key that cannot say whose it is counts as an account of its own.
-      immichUserId: externalConnectionId(serverUrl, owner?.id ?? apiKey),
+      immichUserId,
       email: name ?? owner!.email,
       apiKey,
       serverUrl,
+      replacedKeys:
+        replaced && replaced.apiKey !== apiKey
+          ? [...replaced.replacedKeys, replaced.apiKey]
+          : (replaced?.replacedKeys ?? []),
     }
-
-    // A new key for an account already here takes over that account's entry, filters included.
-    const replaced = store.immichConnections.find(
-      (c) => c.immichUserId === connection.immichUserId,
-    )
-    if (replaced && replaced.apiKey !== apiKey)
-      for (const { port, adminPassword } of store.slideshows) {
-        if (!adminPassword) continue
-        const settings = await readSettings(port, adminPassword)
-        const account = settings.Accounts.find(
-          (a) => a.apiKey === replaced.apiKey,
-        )
-        if (!account) continue
-        account.immichServerUrl = serverUrl
-        account.apiKey = apiKey
-        await writeSettings(port, adminPassword, settings)
-      }
 
     await storeJson.update(
       effects,

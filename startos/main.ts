@@ -6,8 +6,10 @@ import {
   configPath,
   immichBridgeAddress,
   immichKeyOwner,
+  immichMinVersion,
   immichRunning,
   immichSharedAlbums,
+  immichSupported,
   immichUrl,
   immichVersion,
   readSettings,
@@ -36,6 +38,7 @@ export const main = sdk.setupMain(async ({ effects }) =>
           immichUserId: c.immichUserId,
           apiKey: c.apiKey,
           serverUrl: c.serverUrl,
+          replacedKeys: c.replacedKeys,
         })),
       }))
       .const(dyn)
@@ -56,10 +59,17 @@ export const main = sdk.setupMain(async ({ effects }) =>
     const reachable = connections.flatMap((c) => {
       const url = c.serverUrl ?? (immichAddress && immichUrl(immichAddress))
       return url
-        ? [{ immichUserId: c.immichUserId, apiKey: c.apiKey, url }]
+        ? [
+            {
+              immichUserId: c.immichUserId,
+              apiKey: c.apiKey,
+              replacedKeys: c.replacedKeys,
+              url,
+            },
+          ]
         : []
     })
-    const ourKeys = reachable.map((c) => c.apiKey)
+    const ourKeys = reachable.flatMap((c) => [c.apiKey, ...c.replacedKeys])
 
     let daemons = sdk.Daemons.of(dyn)
     for (const {
@@ -74,19 +84,19 @@ export const main = sdk.setupMain(async ({ effects }) =>
       const { subpath } = slideshowIds(id)
       const members = reachable
         .filter((c) => accounts.includes(c.immichUserId))
-        .map(({ apiKey, url }) => ({ apiKey, url }))
+        .map(({ apiKey, replacedKeys, url }) => ({ apiKey, replacedKeys, url }))
       const sub = sdk.SubContainer.of(
         dyn,
         { imageId: 'immichframe' },
         sdk.Mounts.of()
           .mountVolume({
-            volumeId: 'config',
+            volume: sdk.volumes.config,
             subpath,
             mountpoint: configPath,
             readonly: false,
           })
           .mountVolume({
-            volumeId: 'cache',
+            volume: sdk.volumes.cache,
             subpath,
             mountpoint: cachePath,
             readonly: false,
@@ -141,15 +151,30 @@ export const main = sdk.setupMain(async ({ effects }) =>
               const kept = settings.Accounts.filter(
                 (a) =>
                   !ourKeys.includes(a.apiKey) ||
-                  members.some((m) => m.apiKey === a.apiKey),
+                  members.some(
+                    (m) =>
+                      m.apiKey === a.apiKey ||
+                      m.replacedKeys.includes(a.apiKey),
+                  ),
               )
               if (kept.length !== settings.Accounts.length) changed = true
-              for (const { apiKey, url } of members) {
-                const account = kept.find((a) => a.apiKey === apiKey)
+              for (const { apiKey, replacedKeys, url } of members) {
+                // An entry still on a replaced key moves to the new one, filters included; any other entry on a replaced key goes.
+                const previous = kept.filter((a) =>
+                  replacedKeys.includes(a.apiKey),
+                )
+                const account =
+                  kept.find((a) => a.apiKey === apiKey) ?? previous.shift()
+                for (const a of previous) kept.splice(kept.indexOf(a), 1)
+                if (previous.length) changed = true
                 if (!account) {
                   kept.push({ immichServerUrl: url, apiKey })
                   changed = true
-                } else if (account.immichServerUrl !== url) {
+                } else if (
+                  account.apiKey !== apiKey ||
+                  account.immichServerUrl !== url
+                ) {
+                  account.apiKey = apiKey
                   account.immichServerUrl = url
                   changed = true
                 }
@@ -183,6 +208,14 @@ export const main = sdk.setupMain(async ({ effects }) =>
                 result: 'disabled',
                 message: i18n('No Immich account is connected'),
               }
+            const version = await immichVersion(effects).once()
+            if (version && !immichSupported(version))
+              return {
+                result: 'failure',
+                message: i18n('Requires Immich ${version} or later', {
+                  version: immichMinVersion,
+                }),
+              }
             if (!(await immichRunning(effects)))
               return {
                 result: 'loading',
@@ -201,6 +234,51 @@ export const main = sdk.setupMain(async ({ effects }) =>
             } as const
 
             if (!immichRequest) {
+              // Once no slideshow holds a replaced key it is forgotten, and revoked if Immich on this server issued it.
+              const replacedKeys = (current?.immichConnections ?? []).flatMap(
+                (c) =>
+                  c.replacedKeys.map((key) => ({ key, local: !c.serverUrl })),
+              )
+              if (replacedKeys.length) {
+                const held = await Promise.all(
+                  (current?.slideshows ?? []).flatMap(
+                    ({ port, adminPassword }) =>
+                      adminPassword
+                        ? [
+                            readSettings(port, adminPassword)
+                              .then((st) => st.Accounts.map((a) => a.apiKey))
+                              .catch(() => null),
+                          ]
+                        : [],
+                  ),
+                )
+                const done = held.includes(null)
+                  ? []
+                  : replacedKeys.filter(
+                      ({ key }) => !held.some((keys) => keys?.includes(key)),
+                    )
+                for (const { key, local } of done)
+                  if (local)
+                    await revokeImmichAccess(effects, key).catch((e) =>
+                      console.error(
+                        `Could not revoke the replaced Immich key: ${e}`,
+                      ),
+                    )
+                if (done.length)
+                  await storeJson.update(
+                    effects,
+                    (s) =>
+                      s && {
+                        ...s,
+                        immichConnections: s.immichConnections.map((c) => ({
+                          ...c,
+                          replacedKeys: c.replacedKeys.filter(
+                            (k) => !done.some((d) => d.key === k),
+                          ),
+                        })),
+                      },
+                  )
+              }
               const refused: string[] = []
               for (const c of immichConnections) {
                 const owner = await immichKeyOwner(url, c.apiKey)
@@ -244,18 +322,6 @@ export const main = sdk.setupMain(async ({ effects }) =>
             const replaced = immichConnections.find(
               (c) => c.immichUserId === owner.id,
             )
-            if (replaced)
-              for (const { port, adminPassword } of current?.slideshows ?? []) {
-                if (!adminPassword) continue
-                const settings = await readSettings(port, adminPassword)
-                const account = settings.Accounts.find(
-                  (a) => a.apiKey === replaced.apiKey,
-                )
-                if (!account) continue
-                account.immichServerUrl = url
-                account.apiKey = apiKey
-                await writeSettings(port, adminPassword, settings)
-              }
             await storeJson.update(effects, (s) =>
               s?.immichRequest?.apiKey === apiKey
                 ? {
@@ -270,6 +336,9 @@ export const main = sdk.setupMain(async ({ effects }) =>
                         email: owner.email,
                         apiKey,
                         serverUrl: null,
+                        replacedKeys: replaced
+                          ? [...replaced.replacedKeys, replaced.apiKey]
+                          : [],
                       },
                     ],
                     slideshows: s.slideshows.map((sl) =>
@@ -281,10 +350,6 @@ export const main = sdk.setupMain(async ({ effects }) =>
                   }
                 : null,
             )
-            if (replaced)
-              await revokeImmichAccess(effects, replaced.apiKey).catch((e) =>
-                console.error(`Could not revoke the replaced Immich key: ${e}`),
-              )
             return {
               result: 'success',
               message: current?.slideshows.some((sl) =>

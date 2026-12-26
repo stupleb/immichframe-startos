@@ -37,7 +37,7 @@ export const configPath = '/app/Config'
 export const cachePath = '/app/ImageCache'
 
 export const IMMICH_ID = 'immich'
-export const immichMinVersion = '3.3.3:1'
+export const immichMinVersion = '4.0.0:0'
 export const immichVersionRange = `>=${immichMinVersion}`
 // What ImmichFrame's docs list under API Key Permissions, plus user.read to learn which account Immich chose.
 const immichKeyPermissions = [
