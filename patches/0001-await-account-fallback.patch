@@ -1,0 +1,70 @@
+Retire when upstream ImmichFrame awaits the account's call inside
+BloomFilterAssetAccountTracker.ForAsset, so that a failure from the wrong account
+reaches its catch and the next account is tried. Upstream: immichFrame/ImmichFrame#762.
+
+On a slideshow with more than one account, ImmichFrame picks the account to ask for a
+photo with a Bloom filter per account, which names the wrong account about once in a
+hundred. ForAsset wraps the call in a try meant to fall through to the next account, but
+the call returns a Task, so the wrong account's 400 from Immich ("Not found or no
+asset.view access") surfaces after the try has returned and the request fails with a 500.
+
+diff --git a/ImmichFrame.Core/Interfaces/IImmichFrameLogic.cs b/ImmichFrame.Core/Interfaces/IImmichFrameLogic.cs
+index 56f63eb..5047989 100644
+--- a/ImmichFrame.Core/Interfaces/IImmichFrameLogic.cs
++++ b/ImmichFrame.Core/Interfaces/IImmichFrameLogic.cs
+@@ -25,6 +25,6 @@ namespace ImmichFrame.Core.Interfaces
+     {
+         Task<(IAccountImmichFrameLogic, AssetResponseDto)?> GetNextAsset();
+         Task<IEnumerable<(IAccountImmichFrameLogic, AssetResponseDto)>> GetAssets();
+-        T ForAsset<T>(Guid assetId, Func<IAccountImmichFrameLogic, T> f);
++        Task<T> ForAsset<T>(Guid assetId, Func<IAccountImmichFrameLogic, Task<T>> f);
+     }
+ }
+diff --git a/ImmichFrame.Core/Logic/AccountSelection/BloomFilterAssetAccountTracker.cs b/ImmichFrame.Core/Logic/AccountSelection/BloomFilterAssetAccountTracker.cs
+index 8801343..7530ac0 100644
+--- a/ImmichFrame.Core/Logic/AccountSelection/BloomFilterAssetAccountTracker.cs
++++ b/ImmichFrame.Core/Logic/AccountSelection/BloomFilterAssetAccountTracker.cs
+@@ -36,7 +36,7 @@ public class BloomFilterAssetAccountTracker(ILogger<BloomFilterAssetAccountTrack
+         return FilterBuilder.Build(await account.GetTotalAssets());
+     }
+ 
+-    public T ForAsset<T>(Guid assetId, Func<IAccountImmichFrameLogic, T> f)
++    public async Task<T> ForAsset<T>(Guid assetId, Func<IAccountImmichFrameLogic, Task<T>> f)
+     {
+         foreach (var entry in logicToFilter)
+         {
+@@ -48,7 +48,8 @@ public class BloomFilterAssetAccountTracker(ILogger<BloomFilterAssetAccountTrack
+             {
+                 try
+                 {
+-                    return f(entry.Key);
++                    // Awaited here: a wrong account fails when its request completes, not when f returns.
++                    return await f(entry.Key);
+                 }
+                 catch (Exception e)
+                 {
+diff --git a/ImmichFrame.Core/Logic/AccountSelection/IAssetAccountTracker.cs b/ImmichFrame.Core/Logic/AccountSelection/IAssetAccountTracker.cs
+index b825a7a..2c2382a 100644
+--- a/ImmichFrame.Core/Logic/AccountSelection/IAssetAccountTracker.cs
++++ b/ImmichFrame.Core/Logic/AccountSelection/IAssetAccountTracker.cs
+@@ -5,5 +5,5 @@ namespace ImmichFrame.Core.Logic.AccountSelection;
+ public interface IAssetAccountTracker
+ {
+     ValueTask<bool> RecordAssetLocation(IAccountImmichFrameLogic account, Guid assetId);
+-    T ForAsset<T>(Guid assetId, Func<IAccountImmichFrameLogic, T> f);
++    Task<T> ForAsset<T>(Guid assetId, Func<IAccountImmichFrameLogic, Task<T>> f);
+ }
+\ No newline at end of file
+diff --git a/ImmichFrame.Core/Logic/AccountSelection/TotalAccountImagesSelectionStrategy.cs b/ImmichFrame.Core/Logic/AccountSelection/TotalAccountImagesSelectionStrategy.cs
+index 9217963..141d3b2 100644
+--- a/ImmichFrame.Core/Logic/AccountSelection/TotalAccountImagesSelectionStrategy.cs
++++ b/ImmichFrame.Core/Logic/AccountSelection/TotalAccountImagesSelectionStrategy.cs
+@@ -97,6 +97,6 @@ public class TotalAccountImagesSelectionStrategy(
+         return assets;
+     }
+ 
+-    public T ForAsset<T>(Guid assetId, Func<IAccountImmichFrameLogic, T> f)
++    public Task<T> ForAsset<T>(Guid assetId, Func<IAccountImmichFrameLogic, Task<T>> f)
+         => _tracker.ForAsset(assetId, f);
+ }
+\ No newline at end of file

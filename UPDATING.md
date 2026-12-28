@@ -1,28 +1,26 @@
 # Updating the upstream version
 
-Upstream is ImmichFrame's official image on GHCR, `ghcr.io/immichframe/immichframe`,
-pinned by tag and digest in `startos/manifest/index.ts`. It is built from the
-[immichFrame/ImmichFrame](https://github.com/immichFrame/ImmichFrame) release of the
-same name, and the package version is that tag without its `v`, e.g. `1.0.39.0:0`.
+Upstream is [immichFrame/ImmichFrame](https://github.com/immichFrame/ImmichFrame), the
+`ImmichFrame` git submodule, pinned at a release tag and built by the package's `Dockerfile`
+with `patches/` applied. The package version is that tag without its `v`, e.g. `1.0.39.0:0`.
 
 ## Determining the upstream version
 
-ImmichFrame tags releases `vX.Y.Z.W` on GitHub and pushes the image with the same tag:
+ImmichFrame tags releases `vX.Y.Z.W` on GitHub:
 
 ```bash
 gh release view -R immichFrame/ImmichFrame --json tagName -q .tagName
-docker manifest inspect ghcr.io/immichframe/immichframe:vX.Y.Z.W | jq -r '.manifests[].platform | "\(.os)/\(.architecture)"'
 ```
-
-Ignore `latest`. Both `linux/amd64` and `linux/arm64` must be listed.
 
 ## Applying the bump
 
-1. Set `images.immichframe.source.dockerTag` to
-   `ghcr.io/immichframe/immichframe:vX.Y.Z.W@sha256:<digest>`, with the index digest from
-   `docker buildx imagetools inspect ghcr.io/immichframe/immichframe:vX.Y.Z.W`, and the
-   version in `startos/versions/current.ts`, then read the release notes, especially any
-   breaking change and the minimum Immich version.
+1. Check the submodule out at the new tag (`git -C ImmichFrame fetch --tags && git -C
+   ImmichFrame checkout vX.Y.Z.W`), set `buildArgs.VERSION` in `startos/manifest/index.ts`
+   to `X.Y.Z.W` and the version in `startos/versions/current.ts`, then read the release
+   notes, especially any breaking change and the minimum Immich version. Compare
+   `ImmichFrame/Dockerfile` with the package's `Dockerfile`, which copies it, and carry
+   over what changed. Delete each patch in `patches/` whose retirement condition, stated at
+   its top, the new tag meets; the build stops on a patch that no longer applies.
 2. Check what the package relies on, in the new tag:
    - `ImmichFrame.WebApi/Services/AdminAuthService.cs` still reads
      `IMMICHFRAME_ADMIN_PASSWORD` and lets it win over the stored password.

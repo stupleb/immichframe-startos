@@ -1,18 +1,18 @@
 import { IMPOSSIBLE, VersionInfo } from '@start9labs/start-sdk'
 
 export const current = VersionInfo.of({
-  version: '1.0.41.0:0',
+  version: '1.0.41.0:1',
   releaseNotes: {
     en_US:
-      'Updated ImmichFrame to 1.0.41.0, which needs Immich 4.0.0 or newer. Update Immich first on every server your slideshows show photos from.',
+      'A slideshow with more than one Immich account no longer fails to load about one photo in a hundred. Also updates ImmichFrame to 1.0.41.0, which needs Immich 4.0.0 or newer: update Immich first on every server your slideshows show photos from.',
     es_ES:
-      'ImmichFrame actualizado a 1.0.41.0, que necesita Immich 4.0.0 o posterior. Actualiza primero Immich en cada servidor del que tus presentaciones muestran fotos.',
+      'Una presentación con más de una cuenta de Immich ya no falla al cargar aproximadamente una foto de cada cien. Además, actualiza ImmichFrame a 1.0.41.0, que necesita Immich 4.0.0 o posterior: actualiza primero Immich en cada servidor del que tus presentaciones muestran fotos.',
     de_DE:
-      'ImmichFrame auf 1.0.41.0 aktualisiert, das Immich 4.0.0 oder neuer braucht. Aktualisiere zuerst Immich auf jedem Server, von dem deine Diashows Fotos zeigen.',
+      'Eine Diashow mit mehr als einem Immich-Konto scheitert nicht mehr bei etwa einem von hundert Fotos am Laden. Aktualisiert außerdem ImmichFrame auf 1.0.41.0, das Immich 4.0.0 oder neuer braucht: Aktualisiere zuerst Immich auf jedem Server, von dem deine Diashows Fotos zeigen.',
     pl_PL:
-      'Zaktualizowano ImmichFrame do wersji 1.0.41.0, która wymaga Immich 4.0.0 lub nowszego. Najpierw zaktualizuj Immich na każdym serwerze, z którego pochodzą zdjęcia w twoich pokazach slajdów.',
+      'Pokaz slajdów z więcej niż jednym kontem Immich nie ma już problemu z wczytaniem mniej więcej jednego zdjęcia na sto. Aktualizuje też ImmichFrame do wersji 1.0.41.0, która wymaga Immich 4.0.0 lub nowszego: najpierw zaktualizuj Immich na każdym serwerze, z którego pochodzą zdjęcia w twoich pokazach slajdów.',
     fr_FR:
-      "ImmichFrame mis à jour vers la version 1.0.41.0, qui nécessite Immich 4.0.0 ou une version plus récente. Mettez d'abord Immich à jour sur chaque serveur dont vos diaporamas affichent les photos.",
+      "Un diaporama avec plus d'un compte Immich n'échoue plus à charger environ une photo sur cent. Met aussi à jour ImmichFrame vers la version 1.0.41.0, qui nécessite Immich 4.0.0 ou une version plus récente : mettez d'abord Immich à jour sur chaque serveur dont vos diaporamas affichent les photos.",
   },
   migrations: {
     up: async ({ effects }) => {},

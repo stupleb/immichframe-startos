@@ -14,8 +14,8 @@ export const manifest = setupManifest({
   images: {
     immichframe: {
       source: {
-        dockerTag:
-          'ghcr.io/immichframe/immichframe:v1.0.41.0@sha256:207b342bdc762358308fa73d0491e9b1c3fcf256d70701c01525f1db04975848',
+        // Built from the ImmichFrame submodule with patches/ applied. VERSION is the submodule's tag without its v.
+        dockerBuild: { buildArgs: { VERSION: '1.0.41.0' } },
       },
       arch: ['x86_64', 'aarch64'],
     },

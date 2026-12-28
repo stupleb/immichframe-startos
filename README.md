@@ -32,7 +32,9 @@
 
 ## Image and Container Runtime
 
-The package runs upstream's published image unmodified, for x86_64 and aarch64, with its own entrypoint (`dotnet ImmichFrame.WebApi.dll`) as uid 1000.
+The package builds ImmichFrame from upstream's source, the `ImmichFrame` submodule pinned at the release tag, for x86_64 and aarch64. Its `Dockerfile` is upstream's with one step added, applying `patches/` before compiling; the image keeps upstream's entrypoint (`dotnet ImmichFrame.WebApi.dll`) and runs as uid 1000.
+
+One patch is carried, `0001-await-account-fallback.patch`. On a slideshow with more than one account, ImmichFrame picks which account to ask for a photo with a Bloom filter per account, which names the wrong account about once in a hundred. Upstream's fallback to the next account never runs, so Immich's refusal (`400 Not found or no asset.view access`) became a `500` and the frame showed its "immich-server is offline" page for that photo. The patch makes the fallback run.
 
 Each slideshow is a separate ImmichFrame server: upstream has no way for frames to show different photos from one server. Slideshow `<id>` (`main` for the first) gets a subcontainer `immichframe-<id>` running three steps in order:
 
@@ -152,7 +154,7 @@ What differs from upstream ImmichFrame, or is out of reach on StartOS:
 
 ```yaml
 package_id: immichframe
-image: ghcr.io/immichframe/immichframe
+image: built from the ImmichFrame submodule (github.com/immichFrame/ImmichFrame) with patches/ applied
 architectures: [x86_64, aarch64]
 subcontainers: [immichframe-<id>] # one per slideshow; <id> is main for the first
 volumes:
